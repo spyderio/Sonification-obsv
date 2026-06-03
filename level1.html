@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Level 1</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:rockwell, serif;
+}
+
+/* VIDEO */
+
+#bg-video{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:0;
+  pointer-events:none;
+  opacity:40%;
+  color:#4b0808
+}
+
+/* BODY */
+
+body{
+  background:#05070f;
+  color:white;
+  overflow-y:auto;
+  overflow-x:hidden;
+  min-height:100vh;
+  padding:40px 0;
+}
+
+/* INTRO */
+
+.intro{
+  position:fixed;
+  top:40%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  opacity:0;
+  transition:opacity 1.5s ease;
+  font-size:1.4rem;
+  letter-spacing:1px;
+  width:80%;
+  z-index:2;
+}
+
+.intro.show{
+  opacity:0.9;
+}
+
+/* QUIZ */
+
+.quiz-container{
+  max-width:900px;
+  width:90%;
+  margin:80px auto;
+  position:relative;
+  background:rgba(8,10,18,0.75);
+  border:1px solid white;
+  border-radius:6px;
+  padding:40px;
+  opacity:0;
+  pointer-events:none;
+  transition:2s ease;
+  z-index:2;
+}
+
+.quiz-container.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+h1{
+  font-size:2rem;
+  margin-bottom:10px;
+  font-weight:normal;
+}
+
+.subtitle{
+  color:rgba(255,255,255,0.7);
+  line-height:1.6;
+  margin-bottom:30px;
+}
+
+/* CONTENT */
+
+.content{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:30px;
+}
+
+/* SOUND BOX */
+
+.sound-box{
+  border:1px solid white;
+  border-radius:4px;
+  min-height:260px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* BUTTONS */
+
+button{
+  background:transparent;
+  border:1px solid white;
+  color:white;
+  padding:14px;
+  cursor:pointer;
+  transition:0.2s ease;
+}
+
+button:hover{
+  background:rgba(255,255,255,0.08);
+}
+
+/* CHOICES */
+
+.choices{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.choice-btn{
+  text-align:left;
+}
+
+.choice-btn.correct{
+  border:1px solid #4ade80;
+}
+
+.choice-btn.wrong{
+  border:1px solid #f87171;
+}
+
+/* FEEDBACK */
+
+.feedback{
+  margin-top:30px;
+  border:1px solid white;
+  border-radius:4px;
+  padding:20px;
+  display:none;
+  line-height:1.7;
+}
+
+.feedback.show{
+  display:block;
+}
+
+.feedback h3{
+  margin-bottom:10px;
+  font-weight:normal;
+}
+
+/* GRAPH */
+
+.graph-container{
+  margin-top:20px;
+  border:1px solid white;
+  border-radius:4px;
+  padding:10px;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  background:rgba(255,255,255,0.02);
+  overflow:auto;
+}
+
+.graph-container.show{
+  display:flex;
+}
+
+#graph{
+  width:100%;
+  max-width:420px;
+  height:220px;
+}
+
+/* NEXT */
+
+.next-btn{
+  margin-top:20px;
+  width:100%;
+}
+
+/* MOBILE */
+
+@media(max-width:800px){
+
+  .content{
+    grid-template-columns:1fr;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+ <img id="bg-video"  src="moon.jpg" alt="Background">
+
+<div class="intro" id="intro"></div>
+
+<div class="quiz-container" id="quiz">
+
+  <h1>Level 1</h1>
+
+  <p class="subtitle">
+    Pattern regoniztion <br>
+    You must now recognize instability, interference, asymptotes, distortion, and noise through sound alone.
+  </p>
+
+  <div class="content">
+
+    <div class="sound-box">
+
+      <button id="play-btn">
+        Play Sound
+      </button>
+
+    </div>
+
+    <div class="choices" id="choices"></div>
+
+  </div>
+
+  <div class="feedback" id="feedback">
+
+    <h3>Observation</h3>
+
+    <p id="feedback-text"></p>
+
+    <div class="graph-container" id="graph-container">
+      <canvas id="graph" width="420" height="220"></canvas>
+    </div>
+
+    <button class="next-btn" id="next-btn">
+      Next Question
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+/* INTRO */
+
+const lines = [
+  "A sound will be played when you click play",
+  "Identify the function behavior through sound alone.",
+  "Level 1"
+];
+
+let lineIndex = 0;
+
+const intro = document.getElementById("intro");
+const quiz = document.getElementById("quiz");
+
+function runIntro(){
+
+  function nextLine(){
+
+    if(lineIndex < lines.length){
+
+      intro.textContent = lines[lineIndex];
+
+      intro.classList.add("show");
+
+      lineIndex++;
+
+      setTimeout(()=>{
+
+        intro.classList.remove("show");
+
+        setTimeout(nextLine,700);
+
+      },2200);
+
+    }else{
+
+      quiz.classList.add("show");
+
+    }
+
+  }
+
+  nextLine();
+
+}
+
+runIntro();
+
+/* QUESTIONS */
+
+const questions = [
+
+{
+type:"linear",
+choices:["Linear Function","Floor Function","Sine Function","Exponential Function"],
+answer:"Linear Function",
+explanation:"Linear behavior creates a smooth and steady rise in pitch."
+},
+
+{
+type:"floor",
+choices:["Absolute Function","Quadratic Function","Floor Function","Sine Function"],
+answer:"Floor Function",
+explanation:"Floor functions move in sudden steps instead of smooth transitions."
+},
+
+{
+type:"exponential",
+choices:["Exponential Function","Constant Function","Linear Function","Sine Function"],
+answer:"Exponential Function",
+explanation:"Exponential behavior accelerates rapidly over time."
+},
+
+{
+type:"absolute",
+choices:["Floor Function","Absolute Function","Random Noise","Linear Function"],
+answer:"Absolute Function",
+explanation:"Absolute value functions sharply reverse direction at a turning point."
+},
+
+{
+type:"sine",
+choices:["Sawtooth Wave","Sine Function","Exponential Function","Floor Function"],
+answer:"Sine Function",
+explanation:"Sine waves oscillate periodically and smoothly."
+},
+
+{
+type:"tan",
+choices:["Linear Function","Sine Function","Tangent Function","Quadratic Function"],
+answer:"Tangent Function",
+explanation:"Tangent functions rapidly rise toward asymptotes before resetting."
+}
+
+];
+
+let currentQuestion = 0;
+
+const choicesContainer = document.getElementById("choices");
+const feedback = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedback-text");
+
+const graphCanvas = document.getElementById("graph");
+const graphContainer = document.getElementById("graph-container");
+const graphCtx = graphCanvas.getContext("2d");
+
+function loadQuestion(){
+
+  choicesContainer.innerHTML = "";
+
+  feedback.classList.remove("show");
+  graphContainer.classList.remove("show");
+
+  const q = questions[currentQuestion];
+
+  q.choices.forEach(choice=>{
+
+    const btn = document.createElement("button");
+
+    btn.className = "choice-btn";
+
+    btn.textContent = choice;
+
+    btn.onclick = ()=>checkAnswer(btn,choice);
+
+    choicesContainer.appendChild(btn);
+
+  });
+
+}
+
+loadQuestion();
+
+/* ANSWERS */
+
+function checkAnswer(button,selected){
+
+  const q = questions[currentQuestion];
+
+  document.querySelectorAll(".choice-btn").forEach(btn=>{
+    btn.disabled = true;
+  });
+
+  feedback.classList.add("show");
+
+  if(selected === q.answer){
+
+    button.classList.add("correct");
+
+    feedbackText.textContent = q.explanation;
+
+  }else{
+
+    button.classList.add("wrong");
+
+    document.querySelectorAll(".choice-btn").forEach(btn=>{
+
+      if(btn.textContent === q.answer){
+
+        btn.classList.add("correct");
+
+      }
+
+    });
+
+    feedbackText.textContent =
+      "Incorrect. Observe how the actual function behaves through its sound pattern before continuing.";
+
+  }
+
+  drawGraph(q.type);
+
+  graphContainer.classList.add("show");
+
+}
+
+/* NEXT */
+
+document.getElementById("next-btn").onclick = ()=>{
+
+  currentQuestion++;
+
+  if(currentQuestion < questions.length){
+
+    loadQuestion();
+
+    window.scrollTo({
+      top:0,
+      behavior:"smooth"
+    });
+
+  }else{
+
+    window.location.href = "level2.html";
+
+  }
+
+};
+
+/* AUDIO */
+
+let audioCtx;
+
+document.getElementById("play-btn").onclick = ()=>{
+
+  playFunctionSound(questions[currentQuestion].type);
+
+};
+
+function playFunctionSound(type){
+
+  if(!audioCtx){
+    audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+  }
+
+  const duration = 5;
+  const now = audioCtx.currentTime;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  gain.gain.setValueAtTime(0.05,now);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  /* LINEAR */
+
+  if(type === "linear"){
+
+    osc.type = "sine";
+
+    osc.frequency.setValueAtTime(200,now);
+
+    osc.frequency.linearRampToValueAtTime(700,now+duration);
+
+  }
+
+  /* FLOOR */
+
+  if(type === "floor"){
+
+    osc.type = "square";
+
+    const steps = [200,200,320,320,450,450,580,580];
+
+    steps.forEach((f,i)=>{
+
+      osc.frequency.setValueAtTime(
+        f,
+        now + (i * duration / steps.length)
+      );
+
+    });
+
+  }
+
+  /* EXPONENTIAL */
+
+  if(type === "exponential"){
+
+    osc.type = "sawtooth";
+
+    osc.frequency.setValueAtTime(120,now);
+
+    osc.frequency.exponentialRampToValueAtTime(1400,now+duration);
+
+  }
+
+  /* ABSOLUTE */
+
+  if(type === "absolute"){
+
+    osc.type = "triangle";
+
+    osc.frequency.setValueAtTime(800,now);
+
+    osc.frequency.linearRampToValueAtTime(180,now+duration/2);
+
+    osc.frequency.linearRampToValueAtTime(800,now+duration);
+
+  }
+
+  /* SINE */
+
+  if(type === "sine"){
+
+    osc.type = "sine";
+
+    for(let i=0;i<60;i++){
+
+      const t = now + (i * duration / 60);
+
+      const freq = 400 + Math.sin(i*0.45)*170;
+
+      osc.frequency.linearRampToValueAtTime(freq,t);
+
+    }
+
+  }
+
+  /* TAN */
+
+  if(type === "tan"){
+
+    osc.type = "square";
+
+    const pattern = [
+      240,320,500,900,1600,
+      260,
+      340,520,1000,1800,
+      240
+    ];
+
+    pattern.forEach((f,i)=>{
+
+      osc.frequency.setValueAtTime(
+        f,
+        now + (i * duration / pattern.length)
+      );
+
+    });
+
+  }
+
+  osc.start(now);
+  osc.stop(now + duration);
+
+}
+
+/* GRAPH */
+
+function clearGraph(){
+
+  graphCtx.clearRect(0,0,graphCanvas.width,graphCanvas.height);
+
+}
+
+function drawAxes(){
+
+  graphCtx.strokeStyle = "rgba(255,255,255,0.3)";
+  graphCtx.lineWidth = 1;
+
+  graphCtx.beginPath();
+
+  graphCtx.moveTo(40,10);
+  graphCtx.lineTo(40,200);
+
+  graphCtx.lineTo(410,200);
+
+  graphCtx.stroke();
+
+}
+
+function drawGraph(type){
+
+  clearGraph();
+
+  drawAxes();
+
+  graphCtx.strokeStyle = "white";
+  graphCtx.lineWidth = 2;
+
+  graphCtx.beginPath();
+
+  /* LINEAR */
+
+  if(type === "linear"){
+
+    graphCtx.moveTo(50,180);
+    graphCtx.lineTo(380,40);
+
+  }
+
+  /* FLOOR */
+
+if(type === "floor"){
+
+  /* first step */
+
+  graphCtx.moveTo(50,180);
+  graphCtx.lineTo(120,180);
+
+  /* open circle */
+
+  graphCtx.moveTo(125,180);
+  graphCtx.arc(120,180,5,0,Math.PI*2);
+
+  /* second step */
+
+  graphCtx.moveTo(120,140);
+  graphCtx.lineTo(190,140);
+
+  /* open circle */
+
+  graphCtx.moveTo(195,140);
+  graphCtx.arc(190,140,5,0,Math.PI*2);
+
+  /* third step */
+
+  graphCtx.moveTo(190,100);
+  graphCtx.lineTo(260,100);
+
+  /* open circle */
+
+  graphCtx.moveTo(265,100);
+  graphCtx.arc(260,100,5,0,Math.PI*2);
+
+  /* fourth step */
+
+  graphCtx.moveTo(260,60);
+  graphCtx.lineTo(340,60);
+
+}
+  /* EXPONENTIAL */
+
+  if(type === "exponential"){
+
+    for(let x=0;x<300;x++){
+
+      let y = 180 - Math.exp(x/70);
+
+      if(x === 0){
+        graphCtx.moveTo(50+x,y);
+      }else{
+        graphCtx.lineTo(50+x,y);
+      }
+
+    }
+
+  }
+
+  /* ABSOLUTE */
+
+  if(type === "absolute"){
+
+    graphCtx.moveTo(80,60);
+    graphCtx.lineTo(220,180);
+    graphCtx.lineTo(360,60);
+
+  }
+
+  /* SINE */
+
+  if(type === "sine"){
+
+    for(let x=0;x<320;x++){
+
+      let y = 120 + Math.sin(x*0.04)*50;
+
+      if(x === 0){
+        graphCtx.moveTo(50+x,y);
+      }else{
+        graphCtx.lineTo(50+x,y);
+      }
+
+    }
+
+  }
+
+  /* TAN */
+
+  if(type === "tan"){
+
+    let firstPoint = true;
+
+    for(let x=-140;x<140;x++){
+
+      let y = Math.tan(x*0.02)*30;
+
+      if(y < -120 || y > 120){
+
+        firstPoint = true;
+        continue;
+
+      }
+
+      let drawX = x + 210;
+      let drawY = 110 - y;
+
+      if(firstPoint){
+
+        graphCtx.moveTo(drawX,drawY);
+        firstPoint = false;
+
+      }else{
+
+        graphCtx.lineTo(drawX,drawY);
+
+      }
+
+    }
+
+  }
+
+  graphCtx.stroke();
+
+}
+
+</script>
+
+</body>
+</html>

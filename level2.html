@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Level 2</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:rockwell, serif;
+}
+
+/* BODY */
+
+body{
+  background:#05070f;
+  color:white;
+  overflow-y:auto;
+  overflow-x:hidden;
+  min-height:100vh;
+  padding:40px 0;
+}
+
+/* VIDEO */
+
+#bg-video{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-5;
+  pointer-events:none;
+  opacity:40%;
+}
+
+/* OVERLAY */
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  z-index:-4;
+}
+
+/* INTRO */
+
+.intro{
+  position:fixed;
+  top:40%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  opacity:0;
+  transition:opacity 1.5s ease;
+  font-size:1.3rem;
+  letter-spacing:1px;
+  width:80%;
+  z-index:10;
+}
+
+.intro.show{
+  opacity:0.9;
+}
+
+/* QUIZ */
+
+.quiz-container{
+  max-width:900px;
+  width:90%;
+  margin:80px auto;
+  position:relative;
+  background:rgba(8,10,18,0.72);
+  border:1px solid white;
+  border-radius:6px;
+  padding:40px;
+  opacity:0;
+  pointer-events:none;
+  transition:2s ease;
+}
+
+.quiz-container.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+h1{
+  font-size:2rem;
+  margin-bottom:10px;
+  font-weight:normal;
+}
+
+.subtitle{
+  color:rgba(255,255,255,0.7);
+  line-height:1.7;
+  margin-bottom:30px;
+}
+
+/* CONTENT */
+
+.content{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:30px;
+}
+
+/* SOUND BOX */
+
+.sound-box{
+  border:1px solid white;
+  border-radius:4px;
+  min-height:260px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* BUTTONS */
+
+button{
+  background:transparent;
+  border:1px solid white;
+  color:white;
+  padding:14px;
+  cursor:pointer;
+  transition:0.2s ease;
+}
+
+button:hover{
+  background:rgba(255,255,255,0.08);
+}
+
+/* CHOICES */
+
+.choices{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.choice-btn{
+  text-align:left;
+}
+
+.choice-btn.correct{
+  border:1px solid #4ade80;
+}
+
+.choice-btn.wrong{
+  border:1px solid #f87171;
+}
+
+/* FEEDBACK */
+
+.feedback{
+  margin-top:30px;
+  border:1px solid white;
+  border-radius:4px;
+  padding:20px;
+  display:none;
+  line-height:1.7;
+}
+
+.feedback.show{
+  display:block;
+}
+
+.feedback h3{
+  margin-bottom:10px;
+  font-weight:normal;
+}
+
+/* GRAPH */
+
+.graph-container{
+  margin-top:20px;
+  border:1px solid white;
+  border-radius:4px;
+  padding:10px;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  background:rgba(255,255,255,0.02);
+  overflow:auto;
+}
+
+.graph-container.show{
+  display:flex;
+}
+
+#graph{
+  width:100%;
+  max-width:420px;
+  height:220px;
+}
+
+/* NEXT */
+
+.next-btn{
+  margin-top:20px;
+  width:100%;
+}
+
+/* MOBILE */
+
+@media(max-width:800px){
+
+  .content{
+    grid-template-columns:1fr;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+ <img id="bg-video"  src="moon.jpg" alt="Background">
+
+<div class="overlay"></div>
+
+<div class="intro" id="intro"></div>
+
+<div class="quiz-container" id="quiz">
+
+  <h1>Level 2</h1>
+
+  <p class="subtitle">
+    Pattern regoniztion <br>
+    You must now recognize instability, interference, asymptotes, distortion, and noise through sound alone.
+  </p>
+
+  <div class="content">
+
+    <div class="sound-box">
+
+      <button id="play-btn">
+        Play Sound
+      </button>
+
+    </div>
+
+    <div class="choices" id="choices"></div>
+
+  </div>
+
+  <div class="feedback" id="feedback">
+
+    <h3>Analysis</h3>
+
+    <p id="feedback-text"></p>
+
+    <div class="graph-container" id="graph-container">
+      <canvas id="graph" width="420" height="220"></canvas>
+    </div>
+
+    <button class="next-btn" id="next-btn">
+      Next Question
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+/* INTRO */
+
+const lines = [
+  "Great Job on Level 1.",
+  "Now, the sounds will be more complex and unstable.",
+  "Level 2"
+];
+
+let lineIndex = 0;
+
+const intro = document.getElementById("intro");
+const quiz = document.getElementById("quiz");
+
+function runIntro(){
+
+  function nextLine(){
+
+    if(lineIndex < lines.length){
+
+      intro.textContent = lines[lineIndex];
+
+      intro.classList.add("show");
+
+      lineIndex++;
+
+      setTimeout(()=>{
+
+        intro.classList.remove("show");
+
+        setTimeout(nextLine,700);
+
+      },2200);
+
+    }else{
+
+      quiz.classList.add("show");
+
+    }
+
+  }
+
+  nextLine();
+
+}
+
+runIntro();
+
+/* QUESTIONS */
+
+const questions = [
+
+{
+type:"polynomial",
+choices:[
+  "Polynomial Function",
+  "Linear Function",
+  "Sine Function",
+  "Floor Function"
+],
+answer:"Polynomial Function",
+explanation:
+"Polynomial behavior bends and curves continuously, producing pitch movement that changes direction gradually instead of remaining constant."
+},
+
+{
+type:"signum",
+choices:[
+  "Signum Function",
+  "Sine Function",
+  "Exponential Function",
+  "Linear Function"
+],
+answer:"Signum Function",
+explanation:
+"Signum functions switch abruptly between negative, zero, and positive values, creating a sharp step-like sound pattern."
+},
+
+{
+type:"logarithmic",
+choices:[
+  "Logarithmic Function",
+  "Quadratic Function",
+  "Tangent Function",
+  "Noise"
+],
+answer:"Logarithmic Function",
+explanation:
+"Logarithmic functions rise quickly at first and then slow down, producing a sound that changes sharply before flattening."
+},
+
+{
+type:"noise",
+choices:[
+  "Sine Function",
+  "Noise",
+  "Linear Function",
+  "Absolute Value Function"
+],
+answer:"Noise",
+explanation:
+"Noise lacks predictable mathematical periodicity, producing unstable and chaotic sound patterns."
+}
+
+];
+
+let currentQuestion = 0;
+
+const choicesContainer = document.getElementById("choices");
+const feedback = document.getElementById("feedback");
+const feedbackText = document.getElementById("feedback-text");
+
+const graphCanvas = document.getElementById("graph");
+const graphContainer = document.getElementById("graph-container");
+const graphCtx = graphCanvas.getContext("2d");
+
+/* LOAD */
+
+function loadQuestion(){
+
+  choicesContainer.innerHTML = "";
+
+  feedback.classList.remove("show");
+  graphContainer.classList.remove("show");
+
+  const q = questions[currentQuestion];
+
+  q.choices.forEach(choice=>{
+
+    const btn = document.createElement("button");
+
+    btn.className = "choice-btn";
+
+    btn.textContent = choice;
+
+    btn.onclick = ()=>checkAnswer(btn,choice);
+
+    choicesContainer.appendChild(btn);
+
+  });
+
+}
+
+loadQuestion();
+
+/* CHECK */
+
+function checkAnswer(button,selected){
+
+  const q = questions[currentQuestion];
+
+  document.querySelectorAll(".choice-btn").forEach(btn=>{
+    btn.disabled = true;
+  });
+
+  feedback.classList.add("show");
+
+  if(selected === q.answer){
+
+    button.classList.add("correct");
+
+    feedbackText.textContent = q.explanation;
+
+  }else{
+
+    button.classList.add("wrong");
+
+    document.querySelectorAll(".choice-btn").forEach(btn=>{
+
+      if(btn.textContent === q.answer){
+
+        btn.classList.add("correct");
+
+      }
+
+    });
+
+    feedbackText.textContent =
+      "Incorrect. Observe how unstable mathematical behavior changes the sound structure before continuing.";
+
+  }
+
+  drawGraph(q.type);
+
+  graphContainer.classList.add("show");
+
+}
+
+/* NEXT */
+
+document.getElementById("next-btn").onclick = ()=>{
+
+  currentQuestion++;
+
+  if(currentQuestion < questions.length){
+
+    loadQuestion();
+
+    window.scrollTo({
+      top:0,
+      behavior:"smooth"
+    });
+
+  }else{
+
+    window.location.href = "sandbox.html";
+
+  }
+
+};
+
+/* AUDIO */
+
+let audioCtx;
+
+document.getElementById("play-btn").onclick = ()=>{
+
+  playFunctionSound(questions[currentQuestion].type);
+
+};
+
+function playFunctionSound(type){
+
+  if(!audioCtx){
+    audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+  }
+
+  const duration = 5;
+  const now = audioCtx.currentTime;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  gain.gain.setValueAtTime(0.05,now);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  /* POLYNOMIAL */
+
+  if(type === "polynomial"){
+
+    osc.type = "triangle";
+
+    for(let i=0;i<60;i++){
+
+      const t = now + (i * duration / 60);
+
+      const x = (i - 30) / 10;
+
+      const freq = 250 + (x * x * 12);
+
+      osc.frequency.linearRampToValueAtTime(freq,t);
+
+    }
+
+  }
+
+  /* SIGNUM */
+
+  if(type === "signum"){
+
+    osc.type = "square";
+
+    /* negative constant */
+
+    osc.frequency.setValueAtTime(180,now);
+
+    /* silence gap */
+
+    gain.gain.setValueAtTime(0.05,now);
+    gain.gain.setValueAtTime(0.05,now + 2);
+
+    gain.gain.linearRampToValueAtTime(0,now + 2.05);
+
+    gain.gain.setValueAtTime(0,now + 2.45);
+
+    gain.gain.linearRampToValueAtTime(0.05,now + 2.5);
+
+    /* positive constant */
+
+    osc.frequency.setValueAtTime(720,now + 2.5);
+
+  }
+
+  /* LOGARITHMIC */
+
+  if(type === "logarithmic"){
+
+    osc.type = "sine";
+
+    for(let i=0;i<60;i++){
+
+      const t = now + (i * duration / 60);
+
+      const x = i / 59;
+
+      const freq = 180 + Math.log(1 + x * 9) * 240;
+
+      osc.frequency.linearRampToValueAtTime(freq,t);
+
+    }
+
+  }
+
+  /* NOISE */
+
+  if(type === "noise"){
+
+    osc.type = "square";
+
+    for(let i=0;i<80;i++){
+
+      const t = now + (i * duration / 80);
+
+      const randomFreq = 150 + Math.random() * 1600;
+
+      osc.frequency.setValueAtTime(randomFreq,t);
+
+    }
+
+  }
+
+  osc.start(now);
+  osc.stop(now + duration);
+
+}
+
+/* GRAPH */
+
+function clearGraph(){
+
+  graphCtx.clearRect(0,0,graphCanvas.width,graphCanvas.height);
+
+}
+
+function drawAxes(){
+
+  graphCtx.strokeStyle = "rgba(255,255,255,0.3)";
+  graphCtx.lineWidth = 1;
+
+  graphCtx.beginPath();
+
+  graphCtx.moveTo(40,10);
+  graphCtx.lineTo(40,200);
+
+  graphCtx.lineTo(410,200);
+
+  graphCtx.stroke();
+
+}
+
+function drawGraph(type){
+
+  clearGraph();
+
+  drawAxes();
+
+  graphCtx.strokeStyle = "white";
+  graphCtx.lineWidth = 2;
+
+  graphCtx.beginPath();
+
+  /* POLYNOMIAL */
+
+  if(type === "polynomial"){
+
+    for(let x=-140;x<140;x++){
+
+      let y = (x*x)/120;
+
+      let drawX = x + 210;
+      let drawY = 180 - y;
+
+      if(x === -140){
+        graphCtx.moveTo(drawX,drawY);
+      }else{
+        graphCtx.lineTo(drawX,drawY);
+      }
+
+    }
+
+  }
+
+  /* SIGNUM */
+
+  if(type === "signum"){
+
+    /* negative horizontal */
+
+    graphCtx.moveTo(70,160);
+    graphCtx.lineTo(185,160);
+
+    /* positive horizontal */
+
+    graphCtx.moveTo(235,70);
+    graphCtx.lineTo(350,70);
+
+  }
+
+  /* LOGARITHMIC */
+
+  if(type === "logarithmic"){
+
+    const startX = 55;
+
+    for(let x=0;x<320;x++){
+
+      const t = x / 319;
+
+      const y = 180 - (Math.log(1 + t * 9) * 55);
+
+      const drawX = startX + x;
+      const drawY = y;
+
+      if(x === 0){
+        graphCtx.moveTo(drawX,drawY);
+      }else{
+        graphCtx.lineTo(drawX,drawY);
+      }
+
+    }
+
+  }
+
+  /* NOISE */
+
+  if(type === "noise"){
+
+    let startY = 110;
+
+    graphCtx.moveTo(50,startY);
+
+    for(let x=50;x<380;x+=8){
+
+      let randomY = 40 + Math.random()*140;
+
+      graphCtx.lineTo(x,randomY);
+
+    }
+
+  }
+
+  graphCtx.stroke();
+
+  /* SIGNUM OPEN CIRCLE */
+
+  if(type === "signum"){
+
+    graphCtx.beginPath();
+
+    graphCtx.arc(210,110,6,0,Math.PI*2);
+
+    graphCtx.stroke();
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>

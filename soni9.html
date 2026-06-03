@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sonification Observatory</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #05070f;
+  color: white;
+  overflow: hidden;
+}
+
+/* BACKGROUND VIDEO SLOT */
+#video-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: black;
+}
+
+/* PAGES */
+.page {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.8s ease;
+  padding: 60px;
+}
+
+.page.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* TEXT STYLING */
+.center-text {
+  font-size: 1.3rem;
+  opacity: 0;
+  text-align: center;
+  margin-top: 22vh;
+  transition: opacity 1.5s ease;
+}
+
+.center-text.show {
+  opacity: 0.85;
+}
+
+h1 {
+  text-align: center;
+  margin-top: 25vh;
+  font-size: 2.6rem;
+  letter-spacing: 4px;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+h1.show {
+  opacity: 1;
+}
+
+button {
+  display: block;
+  margin: 30px auto;
+  padding: 14px 28px;
+  border: 1px solid white;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 2s ease, background 0.3s;
+}
+
+button.show {
+  opacity: 1;
+}
+
+button:hover {
+  background: white;
+  color: black;
+}
+
+/* QUIZ */
+.quiz-box {
+  max-width: 800px;
+  margin: 10vh auto;
+  padding: 30px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.03);
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.quiz-box.show {
+  opacity: 1;
+}
+
+/* NAV (ONLY LATER) */
+#nav {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  display: none;
+  gap: 10px;
+}
+
+#nav button {
+  font-size: 0.75rem;
+  padding: 8px 12px;
+  border: 1px solid white;
+  background: transparent;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="video-bg"></div>
+
+<!-- NAV (hidden until sandbox/archive) -->
+<div id="nav">
+  <button onclick="goPage('sandbox')">Sandbox</button>
+  <button onclick="goPage('archive')">Archive</button>
+</div>
+
+<!-- INTRO -->
+<section class="page active" id="intro">
+  <div class="center-text" id="introText"></div>
+
+  <h1 id="title">SONIFICATION OBSERVATORY</h1>
+
+  <button id="enterBtn" onclick="startLevel1()">Enter</button>
+</section>
+
+<!-- LEVEL 1 -->
+<section class="page" id="level1">
+  <div class="center-text" id="l1Intro"></div>
+
+  <div class="quiz-box" id="l1Quiz">
+    <h2>Level 1 — Pattern Recognition</h2>
+
+    <p>Identify the function behavior from sound.</p>
+
+    <button>Linear</button>
+    <button>Sine</button>
+    <button>Exponential</button>
+    <button>Floor</button>
+  </div>
+</section>
+
+<!-- LEVEL 2 -->
+<section class="page" id="level2">
+  <div class="center-text" id="l2Intro"></div>
+
+  <div class="quiz-box" id="l2Quiz">
+    <h2>Level 2 — Distortion Patterns</h2>
+
+    <p>More unstable systems. Identify structure.</p>
+
+    <button>Tangent</button>
+    <button>Piecewise</button>
+    <button>Polynomial</button>
+    <button>Noise</button>
+  </div>
+</section>
+
+<!-- SANDBOX -->
+<section class="page" id="sandbox">
+
+  <div style="margin-top:60px;">
+    <!-- YOUR TOOL GOES HERE UNCHANGED -->
+    <p style="text-align:center;opacity:0.6;">
+      Sandbox (your original tool untouched)
+    </p>
+  </div>
+
+</section>
+
+<!-- ARCHIVE -->
+<section class="page" id="archive">
+  <div style="text-align:center;margin-top:20vh;">
+    <h2>Archive</h2>
+    <p>Reflection space</p>
+
+    <button onclick="goPage('sandbox')">Sandbox</button>
+  </div>
+</section>
+
+<script>
+
+/* PAGE SWITCH */
+function goPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+
+  if (id === "sandbox" || id === "archive") {
+    document.getElementById("nav").style.display = "flex";
+  }
+}
+
+/* FADE TEXT SYSTEM */
+function fadeSequence(elementId, lines, callback) {
+  const el = document.getElementById(elementId);
+  let i = 0;
+
+  function next() {
+    if (i < lines.length) {
+      el.textContent = lines[i];
+      el.classList.add("show");
+      i++;
+
+      setTimeout(() => {
+        el.classList.remove("show");
+
+        setTimeout(next, 700);
+      }, 2200);
+
+    } else {
+      callback();
+    }
+  }
+
+  next();
+}
+
+/* INTRO */
+function runIntro() {
+  fadeSequence("introText", [
+    "The observatory is silent tonight.",
+    "No signals. Only structure.",
+    "You are not hearing sound.",
+    "You are hearing mathematics become physical."
+  ], () => {
+    document.getElementById("title").classList.add("show");
+
+    setTimeout(() => {
+      document.getElementById("enterBtn").classList.add("show");
+    }, 1200);
+  });
+}
+
+/* LEVEL 1 */
+function startLevel1() {
+  goPage("level1");
+
+  fadeSequence("l1Intro", [
+    "Level 1: Pattern Recognition.",
+    "You are not identifying equations.",
+    "You are identifying behavior."
+  ], () => {
+    document.getElementById("l1Quiz").classList.add("show");
+
+    setTimeout(() => startLevel2(), 8000); // AUTO PROGRESSION
+  });
+}
+
+/* LEVEL 2 */
+function startLevel2() {
+  goPage("level2");
+
+  fadeSequence("l2Intro", [
+    "Level 2: Distortion and Complexity.",
+    "Signals begin to break structure.",
+    "You must infer, not recognize."
+  ], () => {
+    document.getElementById("l2Quiz").classList.add("show");
+
+    setTimeout(() => startSandbox(), 9000); // AUTO PROGRESSION
+  });
+}
+
+/* SANDBOX */
+function startSandbox() {
+  goPage("sandbox");
+  document.getElementById("nav").style.display = "flex";
+}
+
+/* INIT */
+runIntro();
+
+</script>
+
+</body>
+</html>

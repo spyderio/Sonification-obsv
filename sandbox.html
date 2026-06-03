@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>Math to Sound</title>
+
+<style>
+body {
+  margin-top:200px;
+  margin-left: 300px;
+  margin-right: 300px;
+  margin-bottom: 300px;
+  background: #05070f;
+  color: white;
+  font-family: rockwell, serif;
+  overflow: hidden;
+}
+
+/* FADE TRANSITION */
+.fade {
+  position: fixed;
+  inset: 0;
+  background: black;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.fade.active {
+  opacity: 1;
+}
+
+/* TOP NAV (only here allowed) */
+.nav {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+}
+
+.nav button {
+  background: transparent;
+  border: 1px solid white;
+  color: white;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-family: rockwell, serif;
+}
+
+/* CENTER FRAME */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 30vh;;
+  margin-top:40px;
+  
+  /* Added for the intro transition */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+}
+
+/* Show the container after intro */
+.container.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* INTRO SENTENCE STYLE (Ke Keeps your exact font) */
+.intro {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+  font-size: 1.4rem;
+  letter-spacing: 1px;
+  width: 80%;
+}
+
+.intro.show {
+  opacity: 0.9;
+}
+
+/* TOOL WRAPPER (cinematic frame) */
+.tool-frame {
+  width: min(1000px, 92vw);
+  padding: 30px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(6px);
+  margin-top:60px;
+}
+
+input, button, select {
+  padding: 10px;
+  margin: 5px;
+  font-size: 16px;
+  background: transparent;
+  color: white;
+  border: 1px solid rgba(255,255,255,0.3);
+}
+
+canvas {
+  background: rgba(0,0,0,0.4);
+  margin-top: 20px;
+  width: 100%;
+}
+
+/* TITLE */
+h1 {
+  font-weight: 300;
+  letter-spacing: 3px;
+}
+#bg-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.7; 
+}
+
+/* SYNTAX BOX LAYOUT */
+.engine-layout {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+}
+
+.controls-side {
+  flex: 1;
+}
+
+.syntax-side {
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+  padding-left: 25px;
+  min-width: 280px;
+}
+
+.syntax-side h2 {
+  font-size: 1.2rem;
+  font-weight: normal;
+  font-style: italic;
+  margin-bottom: 15px;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,0.9);
+}
+
+.syntax-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.syntax-note {
+  margin-top: 15px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+</style>
+</head>
+
+<body>
+ <img id="bg-video"  src="hy.jpg" alt="Background">
+
+<div class="fade" id="fade"></div>
+
+<div class="intro" id="intro"></div>
+
+<div class="nav">
+  <button onclick="go('author\'s note.html')">Author's Note</button>
+</div>
+
+<div class="container" id="engine-container">
+
+  <div class="tool-frame">
+
+    <h1>Sonification Engine</h1>
+
+    <div class="engine-layout">
+      
+      <div class="controls-side">
+        <input id="expr" value="sin(3*x)+cos(2*x)" size="30">
+
+        <select id="duration">
+          <option value="15">15s</option>
+          <option value="30" selected>30s</option>
+          <option value="60">60s</option>
+        </select>
+
+        <br>
+
+        <select id="scale">
+          <option value="major">Major</option>
+          <option value="minor">Minor</option>
+        </select>
+
+        <select id="root">
+          <option>C</option><option>D</option><option>E</option>
+          <option>F</option><option>G</option><option>A</option><option>B</option>
+        </select>
+
+        <br>
+
+        <button onclick="play(false)">Play Raw</button>
+        <button onclick="play(true)">Play Scaled</button>
+        <button onclick="stop()">Stop</button>
+      </div>
+
+      <div class="syntax-side">
+        <h2>Syntaxes</h2>
+        <div class="syntax-grid">
+          <div>sin(x)</div>
+          <div>cos(x^2)</div>
+          <div>tan(x*3)</div>
+          <div>x/4</div>
+          <div>4^x+3</div>
+          <div>x^2-7x</div>
+        </div>
+        <div class="syntax-note">Logarithms don't work well in this context.</div>
+      </div>
+
+    </div>
+
+    <canvas id="graph" width="800" height="300"></canvas>
+
+  </div>
+</div>
+
+<script>
+function go(page) {
+  document.getElementById("fade").classList.add("active");
+
+  setTimeout(() => {
+    window.location.href = page;
+  }, 1500);
+}
+
+/* ONE LINE INTRO RUNNER */
+const introSentence = "Try to sonfiy a function your self."
+"Sonfication Engine";
+const introDiv = document.getElementById("intro");
+const engineContainer = document.getElementById("engine-container");
+
+function runIntro() {
+  introDiv.textContent = introSentence;
+  introDiv.classList.add("show");
+
+  setTimeout(() => {
+    introDiv.classList.remove("show");
+    
+    setTimeout(() => {
+      engineContainer.classList.add("show");
+    }, 700);
+  }, 2200);
+}
+
+runIntro();
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+
+<script>
+let ctx, master;
+let nodes = [];
+let raf;
+
+let startTime = 0;
+let durationGlobal = 0;
+let samplesGlobal = [];
+
+const ROOT_OFFSETS = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+
+const SCALE_INTERVALS = {
+  major: [0,2,4,5,7,9,11],
+  minor: [0,2,3,5,7,8,10]
+};
+
+function midiToFreq(m) {
+  return 440 * Math.pow(2, (m - 69) / 12);
+}
+
+function quantizeToScale(midi, root, scale) {
+  const intervals = SCALE_INTERVALS[scale];
+  const rootOffset = ROOT_OFFSETS[root];
+
+  let best = midi;
+  let bestDist = Infinity;
+
+  for (let m = 21; m <= 108; m++) {
+    const note = ((m - rootOffset) % 12 + 12) % 12;
+    if (intervals.includes(note)) {
+      const dist = Math.abs(m - midi);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = m;
+      }
+    }
+  }
+  return best;
+}
+
+function sampleFunction(expr, duration, steps = 500) {
+  const compiled = math.compile(expr);
+
+  const xMin = -Math.PI * 2;
+  const xMax = Math.PI * 2;
+
+  let samples = [];
+  let yMin = Infinity, yMax = -Infinity;
+
+  for (let i = 0; i < steps; i++) {
+    const x = xMin + (i / steps) * (xMax - xMin);
+    let y;
+
+    try { y = compiled.evaluate({ x }); }
+    catch { y = 0; }
+
+    if (isFinite(y)) {
+      yMin = Math.min(yMin, y);
+      yMax = Math.max(yMax, y);
+    }
+
+    samples.push({ x, y });
+  }
+
+  return { samples, yMin, yMax };
+}
+
+function buildNotes(samples, duration, quantize) {
+  const scale = document.getElementById("scale").value;
+  const root = document.getElementById("root").value;
+
+  let notes = [];
+
+  for (let i = 1; i < samples.length; i++) {
+    let s = samples[i];
+    let prev = samples[i - 1];
+
+    let slope = Math.abs((s.y - prev.y) / (s.x - prev.x));
+    let rate = 2 + Math.min(slope, 10);
+
+    let midi = 40 + ((s.y + 1) / 2) * 40;
+
+    if (quantize) {
+      midi = quantizeToScale(midi, root, scale);
+    }
+
+    notes.push({
+      time: (i / samples.length) * duration,
+      duration: 1 / rate,
+      freq: midiToFreq(midi)
+    });
+  }
+
+  return notes;
+}
+
+function play(useScale) {
+  stop();
+
+  const expr = document.getElementById("expr").value;
+  const duration = Number(document.getElementById("duration").value);
+
+  const { samples, yMin, yMax } = sampleFunction(expr, duration);
+
+  samplesGlobal = samples;
+  durationGlobal = duration;
+
+  drawGraph(samples, yMin, yMax, null);
+
+  const notes = buildNotes(samples, duration, useScale);
+
+  ctx = new AudioContext();
+  master = ctx.createGain();
+  master.connect(ctx.destination);
+
+  startTime = ctx.currentTime;
+
+  notes.forEach(n => {
+    let osc = ctx.createOscillator();
+    let gain = ctx.createGain();
+
+    osc.frequency.value = n.freq;
+
+    let t0 = startTime + n.time;
+    let t1 = t0 + n.duration;
+
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(0.5, t0 + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t1);
+
+    osc.connect(gain).connect(master);
+
+    osc.start(t0);
+    osc.stop(t1);
+
+    nodes.push(osc);
+  });
+
+  animateCursor(yMin, yMax);
+}
+
+function animateCursor(yMin, yMax) {
+  function tick() {
+    if (!ctx) return;
+
+    const elapsed = ctx.currentTime - startTime;
+
+    if (elapsed >= durationGlobal) {
+      drawGraph(samplesGlobal, yMin, yMax, null);
+      return;
+    }
+
+    const index = Math.floor((elapsed / durationGlobal) * samplesGlobal.length);
+
+    drawGraph(samplesGlobal, yMin, yMax, index);
+
+    raf = requestAnimationFrame(tick);
+  }
+  raf = requestAnimationFrame(tick);
+}
+
+function stop() {
+  nodes.forEach(n => { try { n.stop(); } catch {} });
+  nodes = [];
+
+  if (raf) cancelAnimationFrame(raf);
+
+  if (ctx) ctx.close();
+  ctx = null;
+}
+
+function drawGraph(samples, yMin, yMax, cursorIndex) {
+  const canvas = document.getElementById("graph");
+  const c = canvas.getContext("2d");
+
+  c.clearRect(0, 0, canvas.width, canvas.height);
+
+  c.beginPath();
+  samples.forEach((s, i) => {
+    let x = (i / samples.length) * canvas.width;
+    let y = canvas.height - ((s.y - yMin) / (yMax - yMin)) * canvas.height;
+
+    if (i === 0) c.moveTo(x, y);
+    else c.lineTo(x, y);
+  });
+
+  c.strokeStyle = "lime";
+  c.lineWidth = 2;
+  c.stroke();
+
+  if (cursorIndex !== null && samples[cursorIndex]) {
+    const x = (cursorIndex / samples.length) * canvas.width;
+
+    c.beginPath();
+    c.moveTo(x, 0);
+    c.lineTo(x, canvas.height);
+    c.strokeStyle = "red";
+    c.lineWidth = 2;
+    c.stroke();
+  }
+}
+</script>
+
+</body>
+</html>
